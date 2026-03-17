@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Cahaya Hati Amelia - Mobile App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #f5f5f5; min-height: 100vh; }
+    .mobile-container { max-width: 430px; margin: 0 auto; background: white; min-height: 100vh; position: relative; box-shadow: 0 0 20px rgba(0,0,0,0.1); }
+    .header { position: sticky; top: 0; background: white; border-bottom: 1px solid #e5e5e5; padding: 12px 16px; display: flex; align-items: center; gap: 12px; z-index: 100; }
+    .header-title { font-size: 16px; font-weight: 600; flex: 1; }
+    .back-btn { padding: 8px; margin: -8px; background: none; border: none; cursor: pointer; }
+    .content { padding: 16px; padding-bottom: 80px; }
+    .hidden { display: none !important; }
+    
+    .welcome-card { background: linear-gradient(135deg, #F54748 0%, #4479FF 100%); border-radius: 16px; padding: 16px; color: white; margin-bottom: 16px; }
+    .welcome-card p { opacity: 0.8; font-size: 12px; }
+    .welcome-card h2 { font-size: 20px; font-weight: 700; }
+    .stats-row { display: flex; gap: 12px; margin-top: 12px; }
+    .stat-box { background: rgba(255,255,255,0.2); border-radius: 8px; padding: 8px 12px; flex: 1; }
+    .stat-box p:first-child { font-size: 10px; }
+    .stat-box p:last-child { font-size: 18px; font-weight: 700; opacity: 1; }
+    
+    .quick-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+    .action-btn { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; background: #f5f5f5; border-radius: 12px; border: none; cursor: pointer; transition: background 0.2s; }
+    .action-btn:hover { background: #e5e5e5; }
+    .action-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .action-icon.red { background: rgba(245, 71, 72, 0.1); }
+    .action-icon.green { background: rgba(0, 177, 114, 0.1); }
+    .action-icon.blue { background: rgba(68, 121, 255, 0.1); }
+    .action-icon.yellow { background: rgba(255, 184, 77, 0.1); }
+    .action-btn span { font-size: 11px; color: #333; }
+    
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .section-header h3 { font-size: 16px; font-weight: 600; }
+    .section-header a { font-size: 12px; color: #F54748; text-decoration: none; }
+    
+    .program-card { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); overflow: hidden; margin-bottom: 12px; }
+    .program-card-content { display: flex; gap: 12px; padding: 12px; }
+    .program-img { width: 80px; height: 80px; border-radius: 8px; object-fit: cover; }
+    .program-info { flex: 1; }
+    .badge { display: inline-block; padding: 2px 8px; background: #f5f5f5; border-radius: 4px; font-size: 10px; color: #666; margin-bottom: 4px; }
+    .program-info h4 { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+    .progress-bar { height: 6px; background: #e5e5e5; border-radius: 3px; overflow: hidden; }
+    .progress-fill { height: 100%; background: #F54748; border-radius: 3px; }
+    .progress-text { display: flex; justify-content: space-between; font-size: 11px; color: #666; margin-top: 4px; }
+    
+    .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: white; border-top: 1px solid #e5e5e5; display: flex; justify-content: space-around; padding: 8px 0; z-index: 100; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 12px; background: none; border: none; cursor: pointer; color: #999; font-size: 11px; }
+    .nav-item.active { color: #F54748; }
+    
+    .report-card { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); padding: 16px; margin-bottom: 12px; }
+    .report-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+    .report-header h4 { font-size: 14px; font-weight: 600; }
+    .status-badge { padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 500; }
+    .status-badge.approved { background: #d4edda; color: #155724; }
+    .status-badge.pending { background: #fff3cd; color: #856404; }
+    .status-badge.draft { background: #e2e3e5; color: #383d41; }
+    .report-meta { font-size: 12px; color: #666; }
+    .report-meta span { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
+    
+    .btn-primary { width: 100%; padding: 14px; background: #F54748; color: white; border: none; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: 16px; }
+    .btn-primary:hover { background: #e03e3f; }
+    
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; color: #333; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px; border: 1px solid #e5e5e5; border-radius: 8px; font-size: 14px; font-family: inherit; }
+    .form-group textarea { resize: vertical; min-height: 100px; }
+    
+    .photo-upload { border: 2px dashed #ddd; border-radius: 12px; padding: 24px; text-align: center; cursor: pointer; }
+    .photo-upload svg { width: 32px; height: 32px; color: #999; margin-bottom: 8px; }
+    .photo-upload p { font-size: 13px; color: #666; }
+    
+    .offline-banner { background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 8px; padding: 12px; display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+    .offline-banner svg { width: 20px; height: 20px; color: #856404; }
+    .offline-banner p { font-size: 13px; color: #856404; }
+    
+    .donation-amounts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .amount-btn { padding: 12px; border: 1px solid #e5e5e5; border-radius: 8px; background: white; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+    .amount-btn:hover, .amount-btn.active { border-color: #F54748; background: rgba(245, 71, 72, 0.05); color: #F54748; }
+    
+    .payment-methods { display: flex; flex-wrap: wrap; gap: 8px; }
+    .payment-method { padding: 6px 12px; border: 1px solid #e5e5e5; border-radius: 4px; font-size: 12px; color: #666; }
+    
+    .notification-item { display: flex; gap: 12px; padding: 16px; background: white; border-radius: 12px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .notification-item.unread { background: #f0f7ff; }
+    .notification-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .notification-icon.blue { background: #e3f2fd; }
+    .notification-icon.green { background: #e8f5e9; }
+    .notification-icon.yellow { background: #fff8e1; }
+    .notification-content h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .notification-content p { font-size: 13px; color: #666; margin-bottom: 4px; }
+    .notification-content time { font-size: 11px; color: #999; }
+    
+    .profile-header { text-align: center; padding: 24px 16px; }
+    .profile-avatar { width: 96px; height: 96px; border-radius: 50%; background: linear-gradient(135deg, #F54748 0%, #4479FF 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 36px; font-weight: 700; margin: 0 auto 16px; }
+    .profile-header h2 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+    .profile-header p { font-size: 14px; color: #666; margin-bottom: 12px; }
+    .profile-badge { display: inline-block; padding: 4px 12px; background: #4479FF; color: white; border-radius: 4px; font-size: 12px; }
+    
+    .profile-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+    .profile-stat { background: white; border-radius: 12px; padding: 16px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .profile-stat p:first-child { font-size: 24px; font-weight: 700; color: #F54748; }
+    .profile-stat p:last-child { font-size: 12px; color: #666; }
+    
+    .menu-list { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
+    .menu-item { display: flex; align-items: center; justify-content: space-between; padding: 16px; border-bottom: 1px solid #f5f5f5; cursor: pointer; transition: background 0.2s; }
+    .menu-item:hover { background: #f9f9f9; }
+    .menu-item:last-child { border-bottom: none; }
+    .menu-item-left { display: flex; align-items: center; gap: 12px; }
+    .menu-item-left svg { width: 20px; height: 20px; color: #999; }
+    
+    .btn-logout { width: 100%; padding: 14px; border: 1px solid #F54748; color: #F54748; background: white; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: 20px; }
+    .app-info { text-align: center; font-size: 12px; color: #999; }
+    .connection-status { width: 8px; height: 8px; border-radius: 50%; background: #00B172; }
+    .connection-status.offline { background: #F54748; }
+    .notification-badge { position: absolute; top: 8px; right: 8px; width: 18px; height: 18px; background: #F54748; color: white; border-radius: 50%; font-size: 10px; display: flex; align-items: center; justify-content: center; }
+    
+    #toast { position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-100px); background: #333; color: white; padding: 12px 24px; border-radius: 8px; font-size: 14px; opacity: 0; transition: all 0.3s; z-index: 1000; }
+  </style>
+</head>
+<body>
+  <div class="mobile-container">
+    <div class="header">
+      <button class="back-btn" onclick="showHome()" id="backBtn" style="display:none">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <h1 class="header-title" id="headerTitle">Cahaya Hati Amelia</h1>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="connection-status" id="connectionStatus"></div>
+        <button onclick="showNotifications()" style="position:relative">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="notification-badge">2</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="content" id="content">
+      <!-- Home View -->
+      <div id="homeView">
+        <div class="welcome-card">
+          <p>Selamat datang,</p>
+          <h2>Koordinator Kupang</h2>
+          <div class="stats-row">
+            <div class="stat-box"><p>Laporan Bulan Ini</p><p>12</p></div>
+            <div class="stat-box"><p>Penerima Manfaat</p><p>450</p></div>
+          </div>
+        </div>
+
+        <div class="quick-actions">
+          <button class="action-btn" onclick="showReportForm()">
+            <div class="action-icon red"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F54748" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></div>
+            <span>Lapor</span>
+          </button>
+          <button class="action-btn" onclick="showDonateForm()">
+            <div class="action-icon green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00B172" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+            <span>Donasi</span>
+          </button>
+          <button class="action-btn" onclick="showFeedback()">
+            <div class="action-icon blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4479FF" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div>
+            <span>Umpan</span>
+          </button>
+          <button class="action-btn" onclick="showToast('Fitur chat sedang dalam pengembangan')">
+            <div class="action-icon yellow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFB84D" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+            <span>Chat</span>
+          </button>
+        </div>
+
+        <div class="section-header"><h3>Program Aktif</h3><a href="#" onclick="showPrograms();return false">Lihat Semua</a></div>
+
+        <div class="program-card" onclick="showProgramDetail(1)">
+          <div class="program-card-content">
+            <img src="/program-health.jpg" alt="Bantuan Pengobatan" class="program-img">
+            <div class="program-info">
+              <span class="badge">Kesehatan</span>
+              <h4>Bantuan Pengobatan</h4>
+              <div class="progress-bar"><div class="progress-fill" style="width:75%"></div></div>
+              <div class="progress-text"><span>Progress</span><span style="color:#F54748">75%</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="program-card" onclick="showProgramDetail(2)">
+          <div class="program-card-content">
+            <img src="/program-food.jpg" alt="Makan Bergizi" class="program-img">
+            <div class="program-info">
+              <span class="badge">Pendidikan</span>
+              <h4>Makan Bergizi Gratis</h4>
+              <div class="progress-bar"><div class="progress-fill" style="width:60%"></div></div>
+              <div class="progress-text"><span>Progress</span><span style="color:#F54748">60%</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-header"><h3>Laporan Terbaru</h3><a href="#" onclick="showReports();return false">Lihat Semua</a></div>
+
+        <div class="report-card">
+          <div class="report-header">
+            <div>
+              <h4>Bantuan Pengobatan</h4>
+              <div class="report-meta">
+                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Desa Oebelo</span>
+                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>15 Jan 2025</span>
+              </div>
+            </div>
+            <span class="status-badge approved">Disetujui</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Programs View -->
+      <div id="programsView" class="hidden">
+        <div style="display:flex;gap:8px;margin-bottom:16px">
+          <button class="amount-btn active" style="flex:1">Semua</button>
+          <button class="amount-btn" style="flex:1">NTT</button>
+          <button class="amount-btn" style="flex:1">Papua</button>
+        </div>
+
+        <div class="program-card" onclick="showProgramDetail(1)">
+          <img src="/program-health.jpg" alt="Bantuan Pengobatan" style="width:100%;height:160px;object-fit:cover">
+          <div style="padding:16px">
+            <span class="badge">Kesehatan</span>
+            <h4 style="margin-top:8px;margin-bottom:8px">Bantuan Pengobatan</h4>
+            <p style="font-size:13px;color:#666;margin-bottom:12px">Bantuan pengobatan untuk pasien tidak mampu</p>
+            <div class="progress-bar"><div class="progress-fill" style="width:75%"></div></div>
+            <div style="display:flex;justify-content:space-between;margin-top:12px">
+              <span style="font-size:13px;color:#666">750 penerima</span>
+              <span style="font-size:13px;color:#F54748;font-weight:600">75%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="program-card" onclick="showProgramDetail(2)">
+          <img src="/program-food.jpg" alt="Makan Bergizi" style="width:100%;height:160px;object-fit:cover">
+          <div style="padding:16px">
+            <span class="badge">Pendidikan</span>
+            <h4 style="margin-top:8px;margin-bottom:8px">Makan Bergizi Gratis</h4>
+            <p style="font-size:13px;color:#666;margin-bottom:12px">Program makan bergizi untuk siswa</p>
+            <div class="progress-bar"><div class="progress-fill" style="width:60%"></div></div>
+            <div style="display:flex;justify-content:space-between;margin-top:12px">
+              <span style="font-size:13px;color:#666">3000 penerima</span>
+              <span style="font-size:13px;color:#F54748;font-weight:600">60%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reports View -->
+      <div id="reportsView" class="hidden">
+        <button class="btn-primary" onclick="showReportForm()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:middle;margin-right:8px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          Buat Laporan Baru
+        </button>
+
+        <div class="report-card">
+          <div class="report-header">
+            <div>
+              <h4>Bantuan Pengobatan</h4>
+              <div class="report-meta">
+                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Desa Oebelo</span>
+                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>15 Jan 2025</span>
+                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>25 penerima</span>
+              </div>
+            </div>
+            <span class="status-badge approved">Disetujui</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Report Form View -->
+      <div id="reportFormView" class="hidden">
+        <form onsubmit="submitReport(event)">
+          <div class="form-group"><label>Pilih Program</label><select required><option>Bantuan Pengobatan</option><option>Makan Bergizi Gratis</option><option>Beasiswa Pendidikan</option></select></div>
+          <div class="form-group"><label>Tanggal Kegiatan</label><input type="date" required value="2025-01-20"></div>
+          <div class="form-group"><label>Lokasi</label><div style="display:flex;gap:8px"><input type="text" placeholder="Nama desa/kelurahan" style="flex:1" required><button type="button" class="action-btn" style="padding:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></button></div></div>
+          <div class="form-group"><label>Jumlah Penerima</label><input type="number" placeholder="Jumlah orang yang menerima bantuan" required></div>
+          <div class="form-group"><label>Deskripsi Kegiatan</label><textarea placeholder="Ceritakan detail kegiatan yang dilakukan..." required></textarea></div>
+          <div class="form-group"><label>Foto Dokumentasi</label><div class="photo-upload" onclick="showToast('Fitur kamera sedang dalam pengembangan')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><p>Tap untuk mengambil foto</p><p style="font-size:11px">atau pilih dari galeri</p></div></div>
+          <div class="offline-banner" id="offlineBanner" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><p>Mode offline. Laporan akan dikirim otomatis saat online.</p></div>
+          <button type="submit" class="btn-primary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:middle;margin-right:8px"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>Kirim Laporan</button>
+        </form>
+      </div>
+
+      <!-- Donations View -->
+      <div id="donationsView" class="hidden">
+        <div style="background:linear-gradient(135deg,#00B172 0%,#4479FF 100%);border-radius:16px;padding:16px;margin-bottom:16px;color:white">
+          <p style="opacity:0.8;font-size:12px">Total Donasi Anda</p>
+          <p style="font-size:28px;font-weight:700">Rp 400.000</p>
+          <p style="opacity:0.8;font-size:12px;margin-top:4px">3 kali donasi</p>
+        </div>
+        <button class="btn-primary" onclick="showDonateForm()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:middle;margin-right:8px"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>Donasi Sekarang</button>
+        <h3 style="font-size:16px;font-weight:600;margin-bottom:12px">Riwayat Donasi</h3>
+        <div class="report-card"><div class="report-header"><div><p style="font-size:18px;font-weight:700">Rp 100.000</p><p style="font-size:13px;color:#666">Bantuan Pengobatan</p><p style="font-size:12px;color:#999">15 Jan 2025</p></div><span class="status-badge approved">Berhasil</span></div></div>
+        <div class="report-card"><div class="report-header"><div><p style="font-size:18px;font-weight:700">Rp 250.000</p><p style="font-size:13px;color:#666">Makan Bergizi Gratis</p><p style="font-size:12px;color:#999">10 Jan 2025</p></div><span class="status-badge approved">Berhasil</span></div></div>
+      </div>
+
+      <!-- Donate Form View -->
+      <div id="donateFormView" class="hidden">
+        <form onsubmit="submitDonation(event)">
+          <div class="form-group"><label>Pilih Program</label><select required><option>Semua Program</option><option>Bantuan Pengobatan</option><option>Makan Bergizi Gratis</option></select></div>
+          <div class="form-group"><label>Nominal Donasi</label><div class="donation-amounts"><button type="button" class="amount-btn" onclick="selectAmount(this,25000)">Rp 25.000</button><button type="button" class="amount-btn" onclick="selectAmount(this,50000)">Rp 50.000</button><button type="button" class="amount-btn active" onclick="selectAmount(this,100000)">Rp 100.000</button><button type="button" class="amount-btn" onclick="selectAmount(this,250000)">Rp 250.000</button><button type="button" class="amount-btn" onclick="selectAmount(this,500000)">Rp 500.000</button><button type="button" class="amount-btn" onclick="selectAmount(this,1000000)">Rp 1.000.000</button></div><input type="number" placeholder="Nominal lainnya" style="margin-top:8px"></div>
+          <div class="form-group"><label>Nama Donatur</label><input type="text" placeholder="Nama lengkap (atau anonim)"></div>
+          <div class="form-group"><label>Email</label><input type="email" placeholder="email@example.com" required></div>
+          <div style="background:#f5f5f5;border-radius:12px;padding:16px;margin-bottom:16px"><p style="font-size:13px;font-weight:600;margin-bottom:12px">Metode Pembayaran:</p><div class="payment-methods"><span class="payment-method">QRIS</span><span class="payment-method">Transfer Bank</span><span class="payment-method">GoPay</span><span class="payment-method">OVO</span><span class="payment-method">DANA</span></div></div>
+          <button type="submit" class="btn-primary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:middle;margin-right:8px"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>Lanjutkan Pembayaran</button>
+        </form>
+      </div>
+
+      <!-- Profile View -->
+      <div id="profileView" class="hidden">
+        <div class="profile-header">
+          <div class="profile-avatar">K</div>
+          <h2>Koordinator Kupang</h2>
+          <p>koordinator.kupang@cha.or.id</p>
+          <span class="profile-badge">Koordinator Kabupaten</span>
+        </div>
+        <div class="profile-stats">
+          <div class="profile-stat"><p>12</p><p>Laporan</p></div>
+          <div class="profile-stat"><p>450</p><p>Penerima</p></div>
+          <div class="profile-stat"><p>3</p><p>Donasi</p></div>
+        </div>
+        <div class="menu-list">
+          <div class="menu-item" onclick="showToast('Fitur sedang dalam pengembangan')"><div class="menu-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Edit Profil</span></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+          <div class="menu-item" onclick="showNotifications()"><div class="menu-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Notifikasi</span></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+          <div class="menu-item" onclick="showToast('Fitur sedang dalam pengembangan')"><div class="menu-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Pengaturan</span></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+        </div>
+        <button class="btn-logout" onclick="showToast('Fitur logout sedang dalam pengembangan')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:middle;margin-right:8px"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Keluar</button>
+        <div class="app-info"><p>Cahaya Hati Amelia App</p><p>v1.0.0</p></div>
+      </div>
+
+      <!-- Notifications View -->
+      <div id="notificationsView" class="hidden">
+        <div class="notification-item unread"><div class="notification-icon blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4479FF" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><div class="notification-content"><h4>Program Baru</h4><p>Program bantuan pengobatan dibuka di wilayah Anda</p><time>5 menit yang lalu</time></div></div>
+        <div class="notification-item unread"><div class="notification-icon green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00B172" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="notification-content"><h4>Laporan Diterima</h4><p>Laporan Anda telah diverifikasi koordinator</p><time>1 jam yang lalu</time></div></div>
+        <div class="notification-item"><div class="notification-icon green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00B172" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="notification-content"><h4>Donasi Berhasil</h4><p>Terima kasih atas donasi Anda</p><time>2 jam yang lalu</time></div></div>
+      </div>
+
+      <!-- Feedback View -->
+      <div id="feedbackView" class="hidden">
+        <form onsubmit="submitFeedback(event)">
+          <div class="form-group"><label>Kategori</label><select required><option>Saran</option><option>Keluhan</option><option>Usulan Program</option><option>Pertanyaan</option></select></div>
+          <div class="form-group"><label>Pesan</label><textarea placeholder="Tulis umpan balik Anda..." rows="5" required></textarea></div>
+          <div class="form-group"><label>Foto Pendukung (opsional)</label><div class="photo-upload" onclick="showToast('Fitur kamera sedang dalam pengembangan')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><p>Tap untuk mengambil foto</p></div></div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px"><input type="checkbox" id="anonim"><label for="anonim" style="margin:0;font-size:13px">Kirim sebagai anonim</label></div>
+          <button type="submit" class="btn-primary" style="background:#4479FF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:middle;margin-right:8px"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>Kirim Umpan Balik</button>
+        </form>
+      </div>
+
+      <!-- Program Detail View -->
+      <div id="programDetailView" class="hidden">
+        <div style="position:relative;height:224px"><img id="detailImage" src="" alt="" style="width:100%;height:100%;object-fit:cover"><div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.6),transparent)"></div><div style="position:absolute;bottom:16px;left:16px;right:16px;color:white"><span class="badge" style="background:rgba(255,255,255,0.9);color:#333;margin-bottom:8px">Kesehatan</span><h2 id="detailTitle" style="font-size:24px;font-weight:700"></h2></div></div>
+        <div style="padding:16px">
+          <h3 style="font-size:16px;font-weight:600;margin-bottom:8px">Deskripsi Program</h3>
+          <p id="detailDesc" style="font-size:14px;color:#666;margin-bottom:16px"></p>
+          <div style="background:#f5f5f5;border-radius:12px;padding:16px;margin-bottom:16px">
+            <h3 style="font-size:16px;font-weight:600;margin-bottom:12px">Progress Program</h3>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><span style="font-size:14px;color:#666">750 penerima</span><span id="detailProgress" style="color:#F54748;font-weight:700"></span></div>
+            <div class="progress-bar"><div id="detailProgressBar" class="progress-fill"></div></div>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px"><div style="background:white;border-radius:8px;padding:12px;text-align:center"><p id="detailTarget" style="font-size:24px;font-weight:700;color:#4479FF"></p><p style="font-size:12px;color:#666">Target</p></div><div style="background:white;border-radius:8px;padding:12px;text-align:center"><p id="detailAchieved" style="font-size:24px;font-weight:700;color:#00B172"></p><p style="font-size:12px;color:#666">Tercapai</p></div></div>
+          </div>
+          <h3 style="font-size:16px;font-weight:600;margin-bottom:12px">Persyaratan</h3>
+          <ul style="list-style:none;padding:0;margin-bottom:16px">
+            <li style="display:flex;align-items:center;gap:8px;font-size:14px;color:#666;margin-bottom:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00B172" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>Warga Indonesia Timur (NTT/Papua)</li>
+            <li style="display:flex;align-items:center;gap:8px;font-size:14px;color:#666;margin-bottom:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00B172" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>Terdaftar di DTKS atau rekomendasi RT/RW</li>
+            <li style="display:flex;align-items:center;gap:8px;font-size:14px;color:#666"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00B172" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>Melampirkan dokumen pendukung</li>
+          </ul>
+          <div style="display:flex;gap:12px"><button class="btn-primary" style="flex:1" onclick="showToast('Pendaftaran sedang dalam pengembangan')">Daftar Bantuan</button><button style="flex:1;padding:14px;border:1px solid #e5e5e5;border-radius:12px;background:white;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px" onclick="showToast('Kontak koordinator: 0812-xxxx-xxxx')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Hubungi</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav" id="bottomNav">
+      <button class="nav-item active" onclick="showHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Beranda</span></button>
+      <button class="nav-item" onclick="showPrograms()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>Program</span></button>
+      <button class="nav-item" onclick="showReports()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg><span>Laporan</span></button>
+      <button class="nav-item" onclick="showDonations()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M20 12v4H6a2 2 0 0 0-2 2c0 1.1.9 2 2 2h12v-4"/><path d="M20 12h2v-2h-2v2z"/><path d="M20 12h2v2h-2v-2z"/></svg><span>Donasi</span></button>
+      <button class="nav-item" onclick="showProfile()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profil</span></button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    function hideAllViews() {
+      ['homeView','programsView','reportsView','donationsView','profileView','notificationsView','feedbackView','reportFormView','donateFormView','programDetailView'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    }
+
+    function updateNav(active) {
+      document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+      const navItems = document.querySelectorAll('.nav-item');
+      if (active === 'home') navItems[0].classList.add('active');
+      if (active === 'programs') navItems[1].classList.add('active');
+      if (active === 'reports') navItems[2].classList.add('active');
+      if (active === 'donations') navItems[3].classList.add('active');
+      if (active === 'profile') navItems[4].classList.add('active');
+    }
+
+    function updateHeader(title, showBack = false) {
+      document.getElementById('headerTitle').textContent = title;
+      document.getElementById('backBtn').style.display = showBack ? 'block' : 'none';
+      document.getElementById('bottomNav').style.display = showBack ? 'none' : 'flex';
+    }
+
+    function showHome() { hideAllViews(); document.getElementById('homeView').classList.remove('hidden'); updateHeader('Cahaya Hati Amelia', false); updateNav('home'); }
+    function showPrograms() { hideAllViews(); document.getElementById('programsView').classList.remove('hidden'); updateHeader('Program Bantuan', true); updateNav('programs'); }
+    function showReports() { hideAllViews(); document.getElementById('reportsView').classList.remove('hidden'); updateHeader('Laporan Lapangan', true); updateNav('reports'); }
+    function showDonations() { hideAllViews(); document.getElementById('donationsView').classList.remove('hidden'); updateHeader('Riwayat Donasi', true); updateNav('donations'); }
+    function showProfile() { hideAllViews(); document.getElementById('profileView').classList.remove('hidden'); updateHeader('Profil Saya', true); updateNav('profile'); }
+    function showNotifications() { hideAllViews(); document.getElementById('notificationsView').classList.remove('hidden'); updateHeader('Notifikasi', true); updateNav(null); }
+    function showFeedback() { hideAllViews(); document.getElementById('feedbackView').classList.remove('hidden'); updateHeader('Umpan Balik', true); updateNav(null); }
+    function showReportForm() { hideAllViews(); document.getElementById('reportFormView').classList.remove('hidden'); updateHeader('Buat Laporan', true); updateNav(null); }
+    function showDonateForm() { hideAllViews(); document.getElementById('donateFormView').classList.remove('hidden'); updateHeader('Donasi Sekarang', true); updateNav(null); }
+
+    function showProgramDetail(id) {
+      const data = { 1: { title: 'Bantuan Pengobatan', desc: 'Bantuan pengobatan untuk pasien tidak mampu (BPJS & Non-BPJS) di seluruh NTT dan Papua.', image: '/program-health.jpg', progress: '75%', target: '1000', achieved: '750' }, 2: { title: 'Makan Bergizi Gratis', desc: 'Program MBG untuk siswa PAUD/TK/SD/SMP/SMA/Madrasah di daerah terpencil.', image: '/program-food.jpg', progress: '60%', target: '5000', achieved: '3000' } }[id];
+      if (data) {
+        document.getElementById('detailTitle').textContent = data.title;
+        document.getElementById('detailDesc').textContent = data.desc;
+        document.getElementById('detailImage').src = data.image;
+        document.getElementById('detailProgress').textContent = data.progress;
+        document.getElementById('detailProgressBar').style.width = data.progress;
+        document.getElementById('detailTarget').textContent = data.target;
+        document.getElementById('detailAchieved').textContent = data.achieved;
+        hideAllViews(); document.getElementById('programDetailView').classList.remove('hidden'); updateHeader(data.title, true); updateNav('programs');
+      }
+    }
+
+    function submitReport(e) { e.preventDefault(); showToast('Laporan berhasil dikirim!'); showReports(); }
+    function submitDonation(e) { e.preventDefault(); showToast('Terima kasih atas donasi Anda!'); showDonations(); }
+    function submitFeedback(e) { e.preventDefault(); showToast('Umpan balik berhasil dikirim!'); showHome(); }
+    function selectAmount(btn) { document.querySelectorAll('.donation-amounts .amount-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.style.opacity = '1';
+      toast.style.transform = 'translateX(-50%) translateY(0)';
+      setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateX(-50%) translateY(-100px)'; }, 3000);
+    }
+
+    function updateConnectionStatus() {
+      const status = document.getElementById('connectionStatus');
+      const offlineBanner = document.getElementById('offlineBanner');
+      if (navigator.onLine) { status.classList.remove('offline'); if (offlineBanner) offlineBanner.style.display = 'none'; }
+      else { status.classList.add('offline'); if (offlineBanner) offlineBanner.style.display = 'flex'; }
+    }
+
+    window.addEventListener('online', updateConnectionStatus);
+    window.addEventListener('offline', updateConnectionStatus);
+    updateConnectionStatus();
+    showHome();
+  </script>
+</body>
+</html>
